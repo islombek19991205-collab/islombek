@@ -6,6 +6,8 @@
     <title>NukusMarket — Zamonaviy Onlayn Do'kon</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,27 +60,28 @@
                     </div>
                 </a>
 
-                <!-- Qidiruv paneli (Desktop) -->
-                <div class="hidden md:flex flex-1 max-w-xl mx-4">
-                    <div class="relative w-full">
-                        <input 
-                            type="text" 
-                            id="searchInputDesktop"
-                            oninput="handleSearch(this.value)"
-                            placeholder="Mahsulotlarni qidirish (masalan: iPhone, kurtka, soat...)" 
-                            class="w-full pl-11 pr-10 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 text-sm outline-none transition-all"
-                        >
-                        <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                        <button id="clearSearchDesktop" onclick="clearSearch()" class="hidden absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                        </button>
-                    </div>
-                </div>
+                <!-- Harakatlar tugmalari (Supabase, Orders, Admin, Theme, Wishlist, Cart) -->
+                <div class="flex items-center gap-1.5 sm:gap-2.5">
+                    <!-- Supabase Ulanish Holati Tugmasi -->
+                    <button onclick="openSupabaseModal()" id="supabaseStatusBtn" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-colors" title="Supabase Bazasi Sozlamalari">
+                        <span id="supabaseStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+                        <span id="supabaseStatusText" class="hidden lg:inline">Demo rejim</span>
+                    </button>
 
-                <!-- Harakatlar tugmalari (Theme, Wishlist, Cart) -->
-                <div class="flex items-center gap-1.5 sm:gap-3">
+                    <!-- Admin: Yangi mahsulot qo'shish -->
+                    <button onclick="openAddProductModal()" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Admin: Yangi mahsulot qo'shish">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </button>
+
+                    <!-- Mening Buyurtmalarim (Order History) -->
+                    <button onclick="openOrdersModal()" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Buyurtmalarim tarixi">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                        </svg>
+                    </button>
+
                     <!-- Tungi / Kunduzgi rejim -->
                     <button onclick="toggleTheme()" aria-label="Mavzuni o'zgartirish" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                         <!-- Quyosh ikonkasi (Dark mode da ko'rinadi) -->
@@ -231,12 +234,12 @@
         <section id="productsSection" class="space-y-6 scroll-mt-24">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h2 id="sectionTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Mashhur Mahsulotlar</h2>
-                    <p id="resultsCount" class="text-sm text-slate-500 dark:text-slate-400 mt-1">Barcha toifadagi saralangan mahsulotlar</p>
-                </div>
-
-                <!-- Saralash (Sort) -->
-                <div class="flex items-center gap-3">
+                <!-- Saralash (Sort) va Yangi mahsulot -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="openAddProductModal()" class="px-4 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 text-sm font-semibold transition-colors flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        <span>Mahsulot qo'shish</span>
+                    </button>
                     <label for="sortSelect" class="text-sm font-medium text-slate-600 dark:text-slate-400 shrink-0">Saralash:</label>
                     <select id="sortSelect" onchange="handleSort(this.value)" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium outline-none focus:border-indigo-500">
                         <option value="featured">Tavsiya etilgan</option>
@@ -317,90 +320,214 @@
     </footer>
 
     <!-- ========================================== -->
-    <!-- TEZKOR KO'RISH MODALI (Quick View Modal)   -->
+    <!-- SUPABASE SOZLAMALARI MODALI                -->
     <!-- ========================================== -->
-    <div id="quickViewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6">
-        <!-- Orqa fon (Backdrop) -->
-        <div onclick="closeQuickView()" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm transition-opacity"></div>
-        
-        <!-- Modal Kontenti -->
-        <div class="relative z-10 w-full max-w-3xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[90vh] flex flex-col">
-            <button onclick="closeQuickView()" class="absolute top-4 right-4 z-20 p-2 rounded-full bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
+    <div id="supabaseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6">
+        <div onclick="closeSupabaseModal()" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm transition-opacity"></div>
+        <div class="relative z-10 w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold">Supabase Ma'lumotlar Bazasi</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Barcha mahsulotlar, savatcha, sevimlilar va buyurtmalarni bulutda saqlang</p>
+                    </div>
+                </div>
+                <button onclick="closeSupabaseModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
 
-            <div id="quickViewBody" class="overflow-y-auto grid grid-cols-1 md:grid-cols-2">
-                <!-- JS orqali to'ldiriladi -->
+            <div class="p-6 overflow-y-auto space-y-5">
+                <!-- Ulanish Formasi -->
+                <form onsubmit="saveSupabaseCredentials(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Supabase Project URL *</label>
+                        <input type="url" id="sbUrlInput" required placeholder="https://xyzcompany.supabase.co" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 text-sm outline-none font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Supabase Anon Public Key *</label>
+                        <input type="text" id="sbKeyInput" required placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 text-sm outline-none font-mono">
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-lg shadow-emerald-600/20 transition-all">
+                            Saqlash va Ulanish
+                        </button>
+                        <button type="button" onclick="disconnectSupabase()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-slate-600 dark:text-slate-300 hover:text-rose-600 text-sm font-semibold transition-colors">
+                            Demo rejimga o'tish
+                        </button>
+                    </div>
+                </form>
+
+                <!-- SQL Skript Bo'limi -->
+                <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">1-klik SQL O'rnatish Skripti (Supabase SQL Editor uchun)</span>
+                        <button type="button" onclick="copySetupSQL()" class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-bold hover:bg-indigo-100 transition-colors flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                            <span>SQL kodni nusxalash</span>
+                        </button>
+                    </div>
+                    <pre id="supabaseSqlCode" class="p-4 rounded-2xl bg-slate-950 text-emerald-300 text-[11px] font-mono overflow-x-auto max-h-48 leading-relaxed select-all">-- NukusMarket jadvallari (products, cart_items, wishlist_items, orders)
+CREATE TABLE IF NOT EXISTS products (
+  id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL,
+  price BIGINT NOT NULL,
+  old_price BIGINT,
+  rating NUMERIC(2,1) DEFAULT 4.8,
+  reviews INT DEFAULT 12,
+  badge TEXT,
+  badge_color TEXT DEFAULT 'bg-indigo-600',
+  image TEXT NOT NULL,
+  description TEXT,
+  specs JSONB DEFAULT '[]'::jsonb,
+  options JSONB DEFAULT '["Standart"]'::jsonb,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS cart_items (
+  id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  session_id TEXT NOT NULL,
+  product_id BIGINT REFERENCES products(id) ON DELETE CASCADE,
+  product_name TEXT NOT NULL,
+  price BIGINT NOT NULL,
+  image TEXT,
+  option_value TEXT DEFAULT 'Standart',
+  qty INT DEFAULT 1,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(session_id, product_id, option_value)
+);
+
+CREATE TABLE IF NOT EXISTS wishlist_items (
+  id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  session_id TEXT NOT NULL,
+  product_id BIGINT REFERENCES products(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(session_id, product_id)
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+  id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  order_number TEXT NOT NULL,
+  session_id TEXT NOT NULL,
+  customer_name TEXT NOT NULL,
+  customer_phone TEXT NOT NULL,
+  city TEXT NOT NULL,
+  address TEXT NOT NULL,
+  payment_method TEXT NOT NULL,
+  items JSONB NOT NULL,
+  subtotal BIGINT NOT NULL,
+  discount BIGINT DEFAULT 0,
+  total BIGINT NOT NULL,
+  status TEXT DEFAULT 'Qabul qilindi',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- RLS (Row Level Security) ruxsatlari
+ALTER TABLE products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cart_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE wishlist_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public products read" ON products FOR SELECT USING (true);
+CREATE POLICY "Public products insert" ON products FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public cart all" ON cart_items FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Public wishlist all" ON wishlist_items FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Public orders all" ON orders FOR ALL USING (true) WITH CHECK (true);
+
+-- Boshlang'ich namunaviy mahsulotlar
+INSERT INTO products (id, name, category, price, old_price, rating, reviews, badge, badge_color, image, description, specs, options) VALUES
+(1, 'Apple iPhone 16 Pro Max 256GB', 'Elektronika', 16850000, 18500000, 4.9, 128, '-9%', 'bg-rose-500', 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=800&q=80', 'Titan korpus, A18 Pro chipi va professional 48 MP kamera tizimiga ega eng so''nggi flagman smartfon.', '["Displey: 6.9 Super Retina XDR", "Xotira: 256 GB NVMe", "Batareya: 33 soatgacha video", "Kafolat: 1 yil rasmiy"]', '["Qora Titan", "Tabiiy Titan", "Oq Titan"]'),
+(2, 'Zamonaviy Qishki Parka Kurtka', 'Kiyim-kechak', 890000, 1250000, 4.7, 84, '-29%', 'bg-rose-500', 'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80', '-25°C gacha sovuqdan himoya qiluvchi, suv o''tkazmaydigan va shamolga chidamli zamonaviy qishki kurtka.', '["Material: 100% Poliester membrana", "Ichki qism: Tabiiy ekopux", "Suv o''tkazmaslik: 10 000 mm"]', '["M", "L", "XL", "XXL"]'),
+(3, 'Sony WH-1000XM5 Simsiz Quloqchin', 'Elektronika', 3185000, 4900000, 4.9, 215, '-35%', 'bg-amber-500', 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80', 'Sanoatdagi eng yaxshi shovqinni bosish (ANC) texnologiyasi va 30 soatlik avtonom ishlash quvvati.', '["Shovqin bosish: 8 ta mikrofonli ANC", "Batareya: 30 soat", "Bluetooth: 5.2 Multipoint"]', '["Qora", "Kumushrang"]'),
+(4, 'Apple Watch Ultra 2 (49mm)', 'Aksessuarlar', 9450000, NULL, 4.8, 64, 'Yangi', 'bg-indigo-600', 'https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d?auto=format&fit=crop&w=800&q=80', 'Sportchilar va sayohatchilar uchun mo''ljallangan o''ta mustahkam titan korpusli aqlli soat.', '["Korpus: 49 mm titan", "Yorqinlik: 3000 nit", "Suvga chidamlilik: 100 metr"]', '["To''q sariq kamar", "Ko''k kamar"]'),
+(5, 'DeLonghi Magnifica Qahva Mashinasi', 'Uy jihozlari', 5400000, 6200000, 4.8, 92, '-13%', 'bg-rose-500', 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=800&q=80', 'Uyingizda haqiqiy italyan espresso va kapuchinosini bir tugma bilan tayyorlovchi avtomatik qahva mashinasi.', '["Bosim: 15 bar", "Quvvat: 1450 Vt"]', '["Kumushrang", "Qora mat"]'),
+(6, 'MacBook Air 13 M3 Chip (16GB/512GB)', 'Elektronika', 15200000, NULL, 5.0, 143, 'Top Sotuvi', 'bg-emerald-600', 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80', 'O''ta yengil va yupqa dizayndagi kuchli noutbuk.', '["Protsessor: Apple M3", "Tezkor xotira: 16 GB", "SSD: 512 GB"]', '["Midnight", "Starlight"]')
+ON CONFLICT (id) DO NOTHING;
+
+SELECT setval(pg_get_serial_sequence('products', 'id'), COALESCE((SELECT MAX(id) FROM products), 1));</pre>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- ========================================== -->
-    <!-- SAVATCHA PANELI (Slide-Over Cart Drawer)   -->
+    <!-- ADMIN: YANGI MAHSULOT QO'SHISH MODALI      -->
     <!-- ========================================== -->
-    <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
-        <!-- Backdrop -->
-        <div onclick="closeCart()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity"></div>
-
-        <!-- Drawer Panel -->
-        <div class="fixed inset-y-0 right-0 w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col z-10">
-            <!-- Drawer Header -->
+    <div id="addProductModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6">
+        <div onclick="closeAddProductModal()" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm transition-opacity"></div>
+        <div class="relative z-10 w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[90vh] flex flex-col">
             <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <h3 class="text-lg font-extrabold">Sizning Savatchangiz</h3>
-                    <span id="cartDrawerCount" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">0</span>
-                </div>
-                <button onclick="closeCart()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <h3 class="text-lg font-extrabold">Yangi Mahsulot Qo'shish</h3>
+                <button onclick="closeAddProductModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
-
-            <!-- Savatcha ichidagi mahsulotlar yoki Checkout formasi -->
-            <div id="cartContentArea" class="flex-1 overflow-y-auto p-6 space-y-4">
-                <!-- JS orqali render qilinadi -->
-            </div>
-
-            <!-- Drawer Footer (Hisob-kitob va Promokod) -->
-            <div id="cartFooterArea" class="p-6 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 space-y-4">
-                <!-- Promokod kiritish -->
+            <form onsubmit="handleAddProductSubmit(event)" class="p-6 overflow-y-auto space-y-4">
                 <div>
-                    <div class="flex gap-2">
-                        <input 
-                            type="text" 
-                            id="promoInput" 
-                            placeholder="Promokod (masalan: UZBEK2026)" 
-                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm uppercase outline-none focus:border-indigo-500"
-                        >
-                        <button onclick="applyPromoCode()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white text-sm font-semibold transition-colors">
-                            Qo'llash
-                        </button>
-                    </div>
-                    <p id="promoMessage" class="text-xs mt-1.5 hidden"></p>
+                    <label class="block text-xs font-bold mb-1">Mahsulot nomi *</label>
+                    <input type="text" id="newProdName" required placeholder="Masalan: Samsung Galaxy S25 Ultra" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
-
-                <!-- Narxlar tafsiloti -->
-                <div class="space-y-2 text-sm">
-                    <div class="flex justify-between text-slate-500 dark:text-slate-400">
-                        <span>Mahsulotlar qiymati:</span>
-                        <span id="subtotalDisplay" class="font-medium text-slate-900 dark:text-slate-100">0 so'm</span>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Toifa *</label>
+                        <select id="newProdCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="Elektronika">Elektronika</option>
+                            <option value="Kiyim-kechak">Kiyim-kechak</option>
+                            <option value="Aksessuarlar">Aksessuarlar</option>
+                            <option value="Uy jihozlari">Uy jihozlari</option>
+                        </select>
                     </div>
-                    <div id="discountRow" class="hidden justify-between text-emerald-600 dark:text-emerald-400 font-medium">
-                        <span>Chegirma (10%):</span>
-                        <span id="discountDisplay">-0 so'm</span>
-                    </div>
-                    <div class="flex justify-between text-slate-500 dark:text-slate-400">
-                        <span>Yetkazib berish:</span>
-                        <span class="text-emerald-600 dark:text-emerald-400 font-medium">Bepul</span>
-                    </div>
-                    <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
-                        <span class="text-base font-bold">Jami to'lov:</span>
-                        <span id="totalDisplay" class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400">0 so'm</span>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Narxi (so'm) *</label>
+                        <input type="number" id="newProdPrice" required min="1000" step="1000" placeholder="14500000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
                 </div>
-
-                <button onclick="startCheckout()" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99]">
-                    Buyurtmani rasmiylashtirish
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Eski narxi (ixtiyoriy)</label>
+                        <input type="number" id="newProdOldPrice" min="1000" step="1000" placeholder="16000000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Variantlar (vergul bilan)</label>
+                        <input type="text" id="newProdOptions" placeholder="Qora, Kumush, Ko'k" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">Rasm havolasi (URL) *</label>
+                    <input type="url" id="newProdImage" required value="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">Qisqacha tavsif *</label>
+                    <textarea id="newProdDesc" required rows="2" placeholder="Mahsulot haqida batafsil ma'lumot..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                <button type="submit" id="saveProductBtn" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition-all">
+                    Bazaga saqlash
                 </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- BUYURTMALARIM TARIXI MODALI (Orders Modal)  -->
+    <!-- ========================================== -->
+    <div id="ordersModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6">
+        <div onclick="closeOrdersModal()" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm transition-opacity"></div>
+        <div class="relative z-10 w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden max-h-[85vh] flex flex-col">
+            <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-extrabold">Mening Buyurtmalarim</h3>
+                    <p id="ordersSourceLabel" class="text-xs text-slate-500 dark:text-slate-400">Saqlangan buyurtmalar ro'yxati</p>
+                </div>
+                <button onclick="closeOrdersModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="ordersListBody" class="p-6 overflow-y-auto space-y-4">
+                <!-- JS orqali yuklanadi -->
             </div>
         </div>
     </div>
@@ -411,11 +538,11 @@
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- ========================================== -->
-    <!-- JAVASCRIPT MANTIQ VA MA'LUMOTLAR           -->
+    <!-- JAVASCRIPT MANTIQ VA SUPABASE INTEGRATSIYA -->
     <!-- ========================================== -->
     <script>
-        // 1. Mahsulotlar bazasi (Realistik o'zbek tilidagi ma'lumotlar va UZS narxlar)
-        const products = [
+        // 1. Boshlang'ich Demo Mahsulotlar bazasi (Fallback uchun)
+        const defaultProducts = [
             {
                 id: 1,
                 name: "Apple iPhone 16 Pro Max 256GB",
@@ -598,7 +725,19 @@
             }
         ];
 
+        let products = JSON.parse(localStorage.getItem('nukus_products')) || [...defaultProducts];
         const categories = ["Hammasi", "Elektronika", "Kiyim-kechak", "Aksessuarlar", "Uy jihozlari"];
+
+        // Foydalanuvchi sessiya ID si (Supabase'da savatcha, sevimlilar va buyurtmalarni bog'lash uchun)
+        let sessionId = localStorage.getItem('nukus_session_id');
+        if (!sessionId) {
+            sessionId = 'user_' + Math.random().toString(36).substring(2, 12) + '_' + Date.now();
+            localStorage.setItem('nukus_session_id', sessionId);
+        }
+
+        // Supabase Client O'zgaruvchilari
+        let supabaseClient = null;
+        let isSupabaseConnected = false;
 
         // 2. Ilova holati (State)
         let state = {
@@ -608,18 +747,346 @@
             onlyWishlist: false,
             wishlist: JSON.parse(localStorage.getItem('nukus_wishlist')) || [1, 3],
             cart: JSON.parse(localStorage.getItem('nukus_cart')) || [],
+            orders: JSON.parse(localStorage.getItem('nukus_orders')) || [],
             promoApplied: false,
             isCheckoutMode: false
         };
+
+        // ==========================================
+        // SUPABASE INTEGRATSIYA VA SINXRONIZATSIYA
+        // ==========================================
+        function updateSupabaseUIStatus(connected, labelText = null) {
+            isSupabaseConnected = connected;
+            const dot = document.getElementById('supabaseStatusDot');
+            const text = document.getElementById('supabaseStatusText');
+            const btn = document.getElementById('supabaseStatusBtn');
+
+            if (connected) {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+                text.textContent = labelText || "Supabase Ulangan";
+                btn.classList.add('border', 'border-emerald-500/30', 'bg-emerald-50/60', 'dark:bg-emerald-950/40', 'text-emerald-700', 'dark:text-emerald-300');
+            } else {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse";
+                text.textContent = labelText || "Demo/Lokal rejim";
+                btn.classList.remove('border', 'border-emerald-500/30', 'bg-emerald-50/60', 'dark:bg-emerald-950/40', 'text-emerald-700', 'dark:text-emerald-300');
+            }
+        }
+
+        async function initSupabase() {
+            const url = localStorage.getItem('https://yxfoydblprvfmysprcfc/supabase.co');
+            const key = localStorage.getItem('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl4Zm95ZGJscHJ2Zm15c3ByY2ZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwOTU3MDQsImV4cCI6MjExMTY3MTcwNH0.hQClYTXeGwRvTrdzpqiupYtAwhXPr_WSUla6KdVuzKI');
+
+            if (!url || !key || !window.supabase) {
+                updateSupabaseUIStatus(false, "Demo/Lokal rejim");
+                return;
+            }
+
+            try {
+                supabaseClient = window.supabase.createClient(url, key);
+                updateSupabaseUIStatus(true, "Sinxronlanmoqda...");
+                await syncAllFromSupabase();
+                updateSupabaseUIStatus(true, "Supabase Ulangan");
+            } catch (err) {
+                console.error("Supabase ulanish xatosi:", err);
+                supabaseClient = null;
+                updateSupabaseUIStatus(false, "Ulanish xatosi");
+                showToast("Supabase bilan ulanishda xatolik yuz berdi. Kalitlarni tekshiring.", "error");
+            }
+        }
+
+        async function syncAllFromSupabase() {
+            if (!supabaseClient) return;
+
+            // 1. Mahsulotlarni yuklash
+            const { data: sbProducts, error: prodErr } = await supabaseClient
+                .from('products')
+                .select('*')
+                .order('id', { ascending: true });
+
+            if (prodErr) throw prodErr;
+
+            if (sbProducts && sbProducts.length > 0) {
+                products = sbProducts.map(p => ({
+                    id: p.id,
+                    name: p.name,
+                    category: p.category,
+                    price: Number(p.price),
+                    oldPrice: p.old_price ? Number(p.old_price) : null,
+                    rating: Number(p.rating || 4.8),
+                    reviews: p.reviews || 10,
+                    badge: p.badge || null,
+                    badgeColor: p.badge_color || "bg-indigo-600",
+                    image: p.image,
+                    description: p.description || "",
+                    specs: Array.isArray(p.specs) ? p.specs : [],
+                    options: Array.isArray(p.options) && p.options.length > 0 ? p.options : ["Standart"]
+                }));
+            }
+
+            // 2. Sevimlilarni yuklash
+            const { data: sbWishlist, error: wishErr } = await supabaseClient
+                .from('wishlist_items')
+                .select('product_id')
+                .eq('session_id', sessionId);
+
+            if (!wishErr && sbWishlist) {
+                state.wishlist = sbWishlist.map(w => w.product_id);
+            }
+
+            // 3. Savatchani yuklash
+            const { data: sbCart, error: cartErr } = await supabaseClient
+                .from('cart_items')
+                .select('*')
+                .eq('session_id', sessionId)
+                .order('id', { ascending: true });
+
+            if (!cartErr && sbCart) {
+                state.cart = sbCart.map(c => ({
+                    dbId: c.id,
+                    id: c.product_id,
+                    name: c.product_name,
+                    price: Number(c.price),
+                    image: c.image,
+                    option: c.option_value || "Standart",
+                    qty: c.qty
+                }));
+            }
+
+            saveLocalState();
+            renderCategories();
+            renderProducts();
+            updateBadges();
+        }
+
+        function openSupabaseModal() {
+            document.getElementById('sbUrlInput').value = localStorage.getItem('nukus_sb_url') || '';
+            document.getElementById('sbKeyInput').value = localStorage.getItem('nukus_sb_key') || '';
+            const modal = document.getElementById('supabaseModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSupabaseModal() {
+            const modal = document.getElementById('supabaseModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function saveSupabaseCredentials(e) {
+            e.preventDefault();
+            const url = document.getElementById('sbUrlInput').value.trim();
+            const key = document.getElementById('sbKeyInput').value.trim();
+
+            localStorage.setItem('nukus_sb_url', url);
+            localStorage.setItem('nukus_sb_key', key);
+
+            closeSupabaseModal();
+            showToast("Supabase sozlamalari saqlandi, ulanilmoqda...", "info");
+            await initSupabase();
+            if (isSupabaseConnected) {
+                showToast("Supabase bazasiga muvaffaqiyatli ulandi!");
+            }
+        }
+
+        function disconnectSupabase() {
+            localStorage.removeItem('nukus_sb_url');
+            localStorage.removeItem('nukus_sb_key');
+            supabaseClient = null;
+            updateSupabaseUIStatus(false, "Demo/Lokal rejim");
+            closeSupabaseModal();
+            showToast("Demo/Lokal rejimga o'tildi", "info");
+        }
+
+        function copySetupSQL() {
+            const sqlText = document.getElementById('supabaseSqlCode').textContent;
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = sqlText;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextArea);
+            showToast("SQL skript buferga nusxalandi! Supabase SQL Editor'ga joylashtiring.");
+        }
+
+        // ==========================================
+        // ADMIN: YANGI MAHSULOT QO'SHISH
+        // ==========================================
+        function openAddProductModal() {
+            const modal = document.getElementById('addProductModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddProductModal() {
+            const modal = document.getElementById('addProductModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function handleAddProductSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('saveProductBtn');
+            btn.disabled = true;
+            btn.textContent = "Saqlanmoqda...";
+
+            const name = document.getElementById('newProdName').value.trim();
+            const category = document.getElementById('newProdCategory').value;
+            const price = Number(document.getElementById('newProdPrice').value);
+            const oldPriceVal = document.getElementById('newProdOldPrice').value;
+            const oldPrice = oldPriceVal ? Number(oldPriceVal) : null;
+            const optionsRaw = document.getElementById('newProdOptions').value.trim();
+            const options = optionsRaw ? optionsRaw.split(',').map(s => s.trim()).filter(Boolean) : ["Standart"];
+            const image = document.getElementById('newProdImage').value.trim();
+            const description = document.getElementById('newProdDesc').value.trim();
+
+            const discountPercent = (oldPrice && oldPrice > price) ? `-${Math.round((1 - price / oldPrice) * 100)}%` : "Yangi";
+            const badgeColor = (oldPrice && oldPrice > price) ? "bg-rose-500" : "bg-indigo-600";
+
+            const newProductObj = {
+                name,
+                category,
+                price,
+                oldPrice,
+                rating: 5.0,
+                reviews: 1,
+                badge: discountPercent,
+                badgeColor,
+                image,
+                description,
+                specs: ["Rasmiy kafolat: 1 yil", `Toifa: ${category}`],
+                options
+            };
+
+            try {
+                if (isSupabaseConnected && supabaseClient) {
+                    const { data, error } = await supabaseClient
+                        .from('products')
+                        .insert([{
+                            name: newProductObj.name,
+                            category: newProductObj.category,
+                            price: newProductObj.price,
+                            old_price: newProductObj.oldPrice,
+                            rating: newProductObj.rating,
+                            reviews: newProductObj.reviews,
+                            badge: newProductObj.badge,
+                            badge_color: newProductObj.badgeColor,
+                            image: newProductObj.image,
+                            description: newProductObj.description,
+                            specs: newProductObj.specs,
+                            options: newProductObj.options
+                        }])
+                        .select()
+                        .single();
+
+                    if (error) throw error;
+                    newProductObj.id = data.id;
+                } else {
+                    newProductObj.id = Date.now();
+                }
+
+                products.unshift(newProductObj);
+                localStorage.setItem('nukus_products', JSON.stringify(products));
+                renderProducts();
+                closeAddProductModal();
+                e.target.reset();
+                showToast(`"${name}" ${isSupabaseConnected ? 'Supabase bazasiga' : 'katalogga'} qo'shildi!`);
+            } catch (err) {
+                console.error("Mahsulot qo'shishda xato:", err);
+                showToast("Mahsulotni saqlashda xatolik: " + err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Bazaga saqlash";
+            }
+        }
+
+        // ==========================================
+        // BUYURTMALAR TARIXI (ORDERS MODAL)
+        // ==========================================
+        async function openOrdersModal() {
+            const modal = document.getElementById('ordersModal');
+            const body = document.getElementById('ordersListBody');
+            const sourceLabel = document.getElementById('ordersSourceLabel');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            body.innerHTML = `<div class="py-12 text-center text-sm text-slate-400">Buyurtmalar yuklanmoqda...</div>`;
+
+            let ordersList = [...state.orders];
+
+            if (isSupabaseConnected && supabaseClient) {
+                sourceLabel.textContent = "Supabase bulutli ma'lumotlar bazasidan yuklandi";
+                const { data, error } = await supabaseClient
+                    .from('orders')
+                    .select('*')
+                    .eq('session_id', sessionId)
+                    .order('created_at', { ascending: false });
+
+                if (!error && data) {
+                    ordersList = data;
+                }
+            } else {
+                sourceLabel.textContent = "Lokal xotiradan yuklandi (Supabase ulanmagan)";
+            }
+
+            if (!ordersList || ordersList.length === 0) {
+                body.innerHTML = `
+                    <div class="py-12 text-center space-y-2">
+                        <p class="font-bold text-base">Hozircha buyurtmalar yo'q</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Savatcha orqali buyurtma bering va u shu yerda ko'rinadi.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            body.innerHTML = ordersList.map(order => {
+                const dateStr = order.created_at ? new Date(order.created_at).toLocaleString('uz-UZ') : 'Hozirgina';
+                const items = Array.isArray(order.items) ? order.items : [];
+                return `
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-700 pb-2.5">
+                            <div>
+                                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">#${order.order_number}</span>
+                                <span class="text-xs text-slate-400 ml-2">${dateStr}</span>
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">${order.status || 'Qabul qilindi'}</span>
+                        </div>
+                        <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1">
+                            <p><b>Mijoz:</b> ${order.customer_name} (${order.customer_phone})</p>
+                            <p><b>Manzil:</b> ${order.city}, ${order.address}</p>
+                            <p><b>To'lov:</b> ${order.payment_method}</p>
+                        </div>
+                        <div class="space-y-1 pt-1">
+                            ${items.map(it => `
+                                <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400">
+                                    <span>${it.name} (${it.option}) × ${it.qty}</span>
+                                    <span class="font-semibold text-slate-700 dark:text-slate-200">${formatUZS(it.price * it.qty)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="pt-2 border-t border-slate-200/70 dark:border-slate-700 flex justify-between items-center">
+                            <span class="text-xs font-semibold text-slate-400">Jami to'lov:</span>
+                            <span class="text-base font-extrabold text-indigo-600 dark:text-indigo-400">${formatUZS(order.total)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function closeOrdersModal() {
+            const modal = document.getElementById('ordersModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
 
         // 3. Yordamchi funksiyalar
         function formatUZS(amount) {
             return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
         }
 
-        function saveState() {
+        function saveLocalState() {
             localStorage.setItem('nukus_wishlist', JSON.stringify(state.wishlist));
             localStorage.setItem('nukus_cart', JSON.stringify(state.cart));
+            localStorage.setItem('nukus_orders', JSON.stringify(state.orders));
         }
 
         // Toast bildirishnoma ko'rsatish
@@ -878,37 +1345,115 @@
         }
 
         // 6. Sevimlilar (Wishlist) Boshqaruvi
-        function toggleWishlist(productId) {
+        async function toggleWishlist(productId) {
             const index = state.wishlist.indexOf(productId);
             const product = products.find(p => p.id === productId);
             
             if (index === -1) {
                 state.wishlist.push(productId);
                 showToast(`"${product.name}" sevimlilarga qo'shildi`);
+                if (isSupabaseConnected && supabaseClient) {
+                    supabaseClient.from('wishlist_items').upsert({
+                        session_id: sessionId,
+                        product_id: productId
+                    }, { onConflict: 'session_id,product_id' }).then();
+                }
             } else {
                 state.wishlist.splice(index, 1);
                 showToast(`"${product.name}" sevimlilardan olib tashlandi`, "info");
+                if (isSupabaseConnected && supabaseClient) {
+                    supabaseClient.from('wishlist_items').delete()
+                        .eq('session_id', sessionId)
+                        .eq('product_id', productId)
+                        .then();
+                }
             }
             
-            saveState();
+            saveLocalState();
             updateBadges();
             renderProducts();
         }
+        async function addToCart(productId, chosenOption = null) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
 
-        function toggleWishlistFilter() {
-            state.onlyWishlist = !state.onlyWishlist;
-            updateWishlistHeaderStyle();
-            renderCategories();
-            renderProducts();
-            document.getElementById('productsSection').scrollIntoView({ behavior: 'smooth' });
+            const option = chosenOption || (product.options ? product.options[0] : "Standart");
+            const existingIndex = state.cart.findIndex(item => item.id === productId && item.option === option);
+
+            let newQty = 1;
+            if (existingIndex > -1) {
+                state.cart[existingIndex].qty += 1;
+                newQty = state.cart[existingIndex].qty;
+            } else {
+                state.cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    option: option,
+                    qty: 1
+                });
+            }
+
+            saveLocalState();
+            updateBadges();
+            showToast(`"${product.name}" savatchaga qo'shildi!`);
+
+            if (isSupabaseConnected && supabaseClient) {
+                supabaseClient.from('cart_items').upsert({
+                    session_id: sessionId,
+                    product_id: product.id,
+                    product_name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    option_value: option,
+                    qty: newQty
+                }, { onConflict: 'session_id,product_id,option_value' }).then();
+            }
         }
 
-        function updateWishlistHeaderStyle() {
-            const btn = document.getElementById('wishlistHeaderBtn');
-            if (state.onlyWishlist) {
-                btn.classList.add('bg-rose-50', 'dark:bg-rose-950/60', 'text-rose-600', 'dark:text-rose-400');
+        async function updateCartQty(index, delta) {
+            const item = state.cart[index];
+            if (!item) return;
+
+            item.qty += delta;
+            if (item.qty <= 0) {
+                const removed = state.cart.splice(index, 1)[0];
+                if (isSupabaseConnected && supabaseClient) {
+                    supabaseClient.from('cart_items').delete()
+                        .eq('session_id', sessionId)
+                        .eq('product_id', removed.id)
+                        .eq('option_value', removed.option)
+                        .then();
+                }
             } else {
-                btn.classList.remove('bg-rose-50', 'dark:bg-rose-950/60', 'text-rose-600', 'dark:text-rose-400');
+                if (isSupabaseConnected && supabaseClient) {
+                    supabaseClient.from('cart_items').update({ qty: item.qty })
+                        .eq('session_id', sessionId)
+                        .eq('product_id', item.id)
+                        .eq('option_value', item.option)
+                        .then();
+                }
+            }
+            saveLocalState();
+            updateBadges();
+            renderCart();
+        }
+
+        async function removeFromCart(index) {
+            const removed = state.cart[index];
+            state.cart.splice(index, 1);
+            saveLocalState();
+            updateBadges();
+            renderCart();
+            showToast(`"${removed.name}" o'chirildi`, "info");
+
+            if (isSupabaseConnected && supabaseClient && removed) {
+                supabaseClient.from('cart_items').delete()
+                    .eq('session_id', sessionId)
+                    .eq('product_id', removed.id)
+                    .eq('option_value', removed.option)
+                    .then();
             }
         }
 
@@ -1173,17 +1718,17 @@
                         
                         <div>
                             <label class="block text-xs font-semibold mb-1">Ism va familiyangiz *</label>
-                            <input type="text" required placeholder="Masalan: Azamat Qodirov" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 text-sm outline-none">
+                            <input type="text" id="checkoutName" required placeholder="Masalan: Azamat Qodirov" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 text-sm outline-none">
                         </div>
 
                         <div>
                             <label class="block text-xs font-semibold mb-1">Telefon raqamingiz *</label>
-                            <input type="tel" required placeholder="+998 90 123 45 67" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 text-sm outline-none">
+                            <input type="tel" id="checkoutPhone" required placeholder="+998 90 123 45 67" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 text-sm outline-none">
                         </div>
 
                         <div>
                             <label class="block text-xs font-semibold mb-1">Shahar / Tuman *</label>
-                            <select class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 text-sm outline-none">
+                            <select id="checkoutCity" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 text-sm outline-none">
                                 <option>Nukus shahri</option>
                                 <option>Toshkent shahri</option>
                                 <option>Samarqand</option>
@@ -1195,18 +1740,18 @@
 
                         <div>
                             <label class="block text-xs font-semibold mb-1">To'liq manzil *</label>
-                            <textarea required rows="2" placeholder="Ko'cha nomi, uy va xonadon raqami..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 text-sm outline-none"></textarea>
+                            <textarea id="checkoutAddress" required rows="2" placeholder="Ko'cha nomi, uy va xonadon raqami..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 text-sm outline-none"></textarea>
                         </div>
 
                         <div>
                             <label class="block text-xs font-semibold mb-1.5">To'lov turi</label>
                             <div class="grid grid-cols-2 gap-2">
                                 <label class="flex items-center gap-2 p-3 rounded-xl border border-indigo-600 bg-indigo-50/50 dark:bg-indigo-950/40 cursor-pointer text-xs font-semibold">
-                                    <input type="radio" name="payment" checked class="accent-indigo-600">
+                                    <input type="radio" name="payment" value="Karta (Uzcard/Humo)" checked class="accent-indigo-600">
                                     <span>Karta (Uzcard/Humo)</span>
                                 </label>
                                 <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-semibold">
-                                    <input type="radio" name="payment" class="accent-indigo-600">
+                                    <input type="radio" name="payment" value="Qabul qilganda naqd" class="accent-indigo-600">
                                     <span>Qabul qilganda naqd</span>
                                 </label>
                             </div>
@@ -1217,7 +1762,7 @@
                             <span class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">${formatUZS(total)}</span>
                         </div>
 
-                        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition-all">
+                        <button type="submit" id="confirmOrderBtn" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition-all">
                             Buyurtmani tasdiqlash
                         </button>
                     </form>
@@ -1284,34 +1829,107 @@
             renderCart();
         }
 
-        function completeOrder(e) {
+        async function completeOrder(e) {
             e.preventDefault();
-            const orderNumber = Math.floor(100000 + Math.random() * 900000);
-            
-            // Savatchani tozalash
-            state.cart = [];
-            state.promoApplied = false;
-            state.isCheckoutMode = false;
-            saveState();
-            updateBadges();
+            const btn = document.getElementById('confirmOrderBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "Buyurtma saqlanmoqda...";
+            }
 
-            const contentArea = document.getElementById('cartContentArea');
-            contentArea.innerHTML = `
-                <div class="h-full flex flex-col items-center justify-center text-center py-10 px-4">
-                    <div class="w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-5 animate-bounce">
-                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            const orderNumber = Math.floor(100000 + Math.random() * 900000).toString();
+            const customerName = document.getElementById('checkoutName').value.trim();
+            const customerPhone = document.getElementById('checkoutPhone').value.trim();
+            const city = document.getElementById('checkoutCity').value;
+            const address = document.getElementById('checkoutAddress').value.trim();
+            const paymentMethod = document.querySelector('input[name="payment"]:checked')?.value || "Karta";
+
+            const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const discount = state.promoApplied ? Math.round(subtotal * 0.1) : 0;
+            const total = subtotal - discount;
+
+            const orderPayload = {
+                order_number: orderNumber,
+                session_id: sessionId,
+                customer_name: customerName,
+                customer_phone: customerPhone,
+                city: city,
+                address: address,
+                payment_method: paymentMethod,
+                items: [...state.cart],
+                subtotal: subtotal,
+                discount: discount,
+                total: total,
+                status: "Qabul qilindi",
+                created_at: new Date().toISOString()
+            };
+
+            try {
+                if (isSupabaseConnected && supabaseClient) {
+                    const { error: orderErr } = await supabaseClient
+                        .from('orders')
+                        .insert([{
+                            order_number: orderPayload.order_number,
+                            session_id: orderPayload.session_id,
+                            customer_name: orderPayload.customer_name,
+                            customer_phone: orderPayload.customer_phone,
+                            city: orderPayload.city,
+                            address: orderPayload.address,
+                            payment_method: orderPayload.payment_method,
+                            items: orderPayload.items,
+                            subtotal: orderPayload.subtotal,
+                            discount: orderPayload.discount,
+                            total: orderPayload.total,
+                            status: orderPayload.status
+                        }]);
+
+                    if (orderErr) throw orderErr;
+
+                    // Savatchani Supabase'dan tozalash
+                    await supabaseClient
+                        .from('cart_items')
+                        .delete()
+                        .eq('session_id', sessionId);
+                }
+
+                // Lokal tarixga saqlash va savatchani tozalash
+                state.orders.unshift(orderPayload);
+                state.cart = [];
+                state.promoApplied = false;
+                state.isCheckoutMode = false;
+                saveLocalState();
+                updateBadges();
+
+                const contentArea = document.getElementById('cartContentArea');
+                contentArea.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-10 px-4">
+                        <div class="w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-5 animate-bounce">
+                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 text-xs font-bold mb-2">Buyurtma #${orderNumber}</span>
+                        <h4 class="text-xl font-extrabold">Rahmat! Buyurtmangiz ${isSupabaseConnected ? 'Supabase bazasiga' : ''} saqlandi</h4>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+                            Operatorimiz tez orada siz bilan bog'lanib, yetkazib berish vaqtini tasdiqlaydi.
+                        </p>
+                        <div class="mt-7 w-full space-y-2.5">
+                            <button onclick="closeCart(); openOrdersModal();" class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold transition-colors">
+                                Buyurtmalarimni ko'rish
+                            </button>
+                            <button onclick="closeCart()" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition-colors">
+                                Do'konga qaytish
+                            </button>
+                        </div>
                     </div>
-                    <span class="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 text-xs font-bold mb-2">Buyurtma #${orderNumber}</span>
-                    <h4 class="text-xl font-extrabold">Rahmat! Buyurtmangiz qabul qilindi</h4>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
-                        Operatorimiz tez orada siz bilan bog'lanib, yetkazib berish vaqtini tasdiqlaydi.
-                    </p>
-                    <button onclick="closeCart()" class="mt-7 w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition-colors">
-                        Do'konga qaytish
-                    </button>
-                </div>
-            `;
-            showToast(`Buyurtma #${orderNumber} muvaffaqiyatli rasmiylashtirildi!`);
+                `;
+                showToast(`Buyurtma #${orderNumber} muvaffaqiyatli rasmiylashtirildi!`);
+            } catch (err) {
+                console.error("Buyurtma xatosi:", err);
+                showToast("Buyurtmani saqlashda xatolik: " + err.message, "error");
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = "Buyurtmani tasdiqlash";
+                }
+            }
         }
 
         // Klaviatura ESC tugmasi bilan modallarni yopish
@@ -1319,15 +1937,19 @@
             if (e.key === 'Escape') {
                 closeQuickView();
                 closeCart();
+                closeSupabaseModal();
+                closeAddProductModal();
+                closeOrdersModal();
             }
         });
 
         // 9. Ilovani ishga tushirish
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             initTheme();
             renderCategories();
             renderProducts();
             updateBadges();
+            await initSupabase();
         });
     </script>
 </body>
